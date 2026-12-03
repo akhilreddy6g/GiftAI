@@ -1,0 +1,86 @@
+name: Deploy
+
+# After Backend CI passes on main: migrate the production database, then ask Render to
+# deploy the new backend. Vercel deploys the frontend from main by itself.
+on:
+  workflow_run:
+    workflows: ["Backend CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time, and never cancel one halfway through a migration.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  backend:
+    name: Migrate and deploy the backend
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The commit CI just checked, not whatever main points at now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --frozen --no-default-groups
+
+      - name: Check the deploy settings
+        env:
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          missing=""
+          [ -n "$DATABASE_URL" ] || missing="$missing PRODUCTION_DATABASE_URL"
+          [ -n "$RENDER_DEPLOY_HOOK_URL" ] || missing="$missing RENDER_DEPLOY_HOOK_URL"
+          if [ -n "$missing" ]; then
+            echo "::error::Add these secrets to the production environment:$missing"
+            exit 1
+          fi
+
+      - name: Migrate the production database
+        # Runs before the new code goes live, so migrations must keep working with the
+        # code that is still running (add columns first, drop them in a later release).
+        env:
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: uv run --no-sync alembic upgrade head
+
+      - name: Deploy on Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl --fail --silent --show-error --retry 3 -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+
+      - name: Wait for the API to answer
+        if: vars.PRODUCTION_API_URL != ''
+        env:
+          API_URL: ${{ vars.PRODUCTION_API_URL }}
+        # Render builds the image first; a free instance can take several minutes.
+        run: |
+          sleep 60
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent --max-time 20 "$API_URL/health/ready" > /dev/null; then
+              echo "The API is up and its database is reachable."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::$API_URL/health/ready did not answer within about 11 minutes."
+          exit 1
