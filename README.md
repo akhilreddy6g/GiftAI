@@ -1,8 +1,9 @@
 # GiftAI
 
 GiftAI is an agentic gift recommender for Amazon US. You describe who you're shopping for,
-it asks a few good questions, then researches, ranks and explains a short list of gifts and
-fills your Amazon cart with one tap. You place the order on Amazon yourself.
+it asks a few good questions, then researches, ranks and explains a short list of gifts,
+each one a tap away on Amazon, and drafts a note for the card. You place the order on
+Amazon yourself.
 
 Recommendations come from a curated subset of the Amazon Reviews 2023 dataset, ranked by a
 multi-stage pipeline (semantic search plus collaborative filtering, then a ranker) and
@@ -13,7 +14,9 @@ guided by a gifting rulebook distilled from books and research on gift giving.
 ```
 backend/     FastAPI service, migrations, catalog pipeline, tests   (see backend/README.md)
 frontend/    Angular app: sign-in, chats with the gift assistant    (see frontend/README.md)
-.github/     CI workflows
+.github/     CI and deploy workflows
+docs/        deploying to Render, Vercel and Aiven                  (see docs/deploying.md)
+render.yaml  Render Blueprint for the backend
 ```
 
 ## Run it locally
@@ -64,3 +67,10 @@ secrets.
 | Embeddings  | bge-small-en-v1.5 via fastembed                                |
 | Frontend    | Angular, Tailwind CSS                                          |
 | Hosting     | Render (backend), Vercel (frontend), all on free tiers         |
+
+## Deploying
+
+Merging to `main` deploys: Backend CI, then a workflow that migrates the production
+database and triggers Render; Vercel builds the frontend on its own. The one-time setup
+(Render, Vercel, Supabase, GitHub secrets and the keep-alive ping) is in
+[docs/deploying.md](docs/deploying.md).
