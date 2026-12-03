@@ -13,6 +13,7 @@ from giftai.core.errors import RateLimitedError
 from giftai.core.rate_limit import RateLimiter
 from giftai.feedback.router import router as feedback_router
 from giftai.recipients.router import router as recipients_router
+from giftai.reminders.router import router as reminders_router
 from giftai.rulebook.router import router as rulebook_router
 from giftai.users.router import router as users_router
 
@@ -42,3 +43,4 @@ api_router.include_router(catalog_router)
 api_router.include_router(rulebook_router)
 api_router.include_router(feedback_router)
 api_router.include_router(cards_router)
+api_router.include_router(reminders_router)
