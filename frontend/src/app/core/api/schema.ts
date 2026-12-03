@@ -216,6 +216,23 @@ export interface paths {
     patch: operations['update_recipient_api_v1_recipients__recipient_id__patch'];
     trace?: never;
   };
+  '/api/v1/recommendations/{recommendation_id}/card-message': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Draft a short note for the gift card that goes with this gift idea */
+    post: operations['write_card_message_api_v1_recommendations__recommendation_id__card_message_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/recommendations/{recommendation_id}/rating': {
     parameters: {
       query?: never;
@@ -315,6 +332,21 @@ export interface components {
       /** Found */
       found: boolean;
     };
+    /** CardMessageCreate */
+    CardMessageCreate: {
+      /** @default warm */
+      tone: components['schemas']['CardTone'];
+    };
+    /** CardMessageRead */
+    CardMessageRead: {
+      /** Text */
+      text: string;
+    };
+    /**
+     * CardTone
+     * @enum {string}
+     */
+    CardTone: 'warm' | 'funny' | 'heartfelt' | 'formal';
     /**
      * ChatCreate
      * @description Every field is optional: a chat can start empty and the agent fills in details.
@@ -1372,6 +1404,41 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['RecipientRead'];
+        };
+      };
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  write_card_message_api_v1_recommendations__recommendation_id__card_message_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recommendation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CardMessageCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardMessageRead'];
         };
       };
       /** @description Default Response */

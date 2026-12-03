@@ -83,13 +83,7 @@ class GiftAgentService:
             return await self._save_turn(user, chat, data.content, AGENT_OFF_REPLY, [], [], now)
 
         today = now.date()
-        if await self._usage.turns_on(user.id, today) >= self._turns_per_day:
-            tomorrow = datetime.combine(today + timedelta(days=1), time(), UTC)
-            raise RateLimitedError(
-                int((tomorrow - now).total_seconds()) + 1,
-                f"You've used today's {self._turns_per_day} assistant replies. "
-                "They reset at midnight UTC.",
-            )
+        await ensure_turns_left(self._usage, user, now, self._turns_per_day)
 
         history = await self._messages.recent_for_chat(chat.id, CONVERSATION_WINDOW - 1)
         conversation = [
@@ -226,6 +220,20 @@ class GiftAgentService:
             add_all_to_cart_url=_cart_url(items),
             order_by=order_by_date(chat.occasion_date, now.date()),
             chat=ChatRead.model_validate(chat),
+        )
+
+
+async def ensure_turns_left(
+    usage: AgentUsageRepository, user: User, now: datetime, turns_per_day: int
+) -> None:
+    """Raises 429 once the user has used today's LLM calls. Assistant replies and card
+    messages share the allowance, since they share the free LLM quota."""
+    today = now.date()
+    if await usage.turns_on(user.id, today) >= turns_per_day:
+        tomorrow = datetime.combine(today + timedelta(days=1), time(), UTC)
+        raise RateLimitedError(
+            int((tomorrow - now).total_seconds()) + 1,
+            f"You've used today's {turns_per_day} assistant replies. They reset at midnight UTC.",
         )
 
 

@@ -24,6 +24,40 @@
         "title": "AvailabilityVoteCreate",
         "type": "object"
       },
+      "CardMessageCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "tone": {
+            "$ref": "#/components/schemas/CardTone",
+            "default": "warm"
+          }
+        },
+        "title": "CardMessageCreate",
+        "type": "object"
+      },
+      "CardMessageRead": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "CardMessageRead",
+        "type": "object"
+      },
+      "CardTone": {
+        "enum": [
+          "warm",
+          "funny",
+          "heartfelt",
+          "formal"
+        ],
+        "title": "CardTone",
+        "type": "string"
+      },
       "ChatCreate": {
         "additionalProperties": false,
         "description": "Every field is optional: a chat can start empty and the agent fills in details.",
@@ -2375,6 +2409,64 @@
         "summary": "Change some of a person's details",
         "tags": [
           "recipients"
+        ]
+      }
+    },
+    "/api/v1/recommendations/{recommendation_id}/card-message": {
+      "post": {
+        "operationId": "write_card_message_api_v1_recommendations__recommendation_id__card_message_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recommendation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recommendation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardMessageCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardMessageRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft a short note for the gift card that goes with this gift idea",
+        "tags": [
+          "cards"
         ]
       }
     },

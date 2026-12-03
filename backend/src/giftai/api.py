@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request
 
 from giftai.auth.dependencies import get_principal
 from giftai.auth.tokens import AuthenticatedPrincipal
+from giftai.cards.router import router as cards_router
 from giftai.catalog.router import router as catalog_router
 from giftai.chats.router import router as chats_router
 from giftai.core.errors import RateLimitedError
@@ -40,3 +41,4 @@ api_router.include_router(chats_router)
 api_router.include_router(catalog_router)
 api_router.include_router(rulebook_router)
 api_router.include_router(feedback_router)
+api_router.include_router(cards_router)
