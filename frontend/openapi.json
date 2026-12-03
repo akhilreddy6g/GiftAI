@@ -24,6 +24,40 @@
         "title": "AvailabilityVoteCreate",
         "type": "object"
       },
+      "CardMessageCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "tone": {
+            "$ref": "#/components/schemas/CardTone",
+            "default": "warm"
+          }
+        },
+        "title": "CardMessageCreate",
+        "type": "object"
+      },
+      "CardMessageRead": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "CardMessageRead",
+        "type": "object"
+      },
+      "CardTone": {
+        "enum": [
+          "warm",
+          "funny",
+          "heartfelt",
+          "formal"
+        ],
+        "title": "CardTone",
+        "type": "string"
+      },
       "ChatCreate": {
         "additionalProperties": false,
         "description": "Every field is optional: a chat can start empty and the agent fills in details.",
@@ -1248,6 +1282,69 @@
         "title": "SourceKind",
         "type": "string"
       },
+      "UpcomingList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UpcomingOccasion"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "UpcomingList",
+        "type": "object"
+      },
+      "UpcomingOccasion": {
+        "properties": {
+          "chat_id": {
+            "format": "uuid",
+            "title": "Chat Id",
+            "type": "string"
+          },
+          "days_until": {
+            "title": "Days Until",
+            "type": "integer"
+          },
+          "occasion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Occasion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occasion_date": {
+            "format": "date",
+            "title": "Occasion Date",
+            "type": "string"
+          },
+          "order_by": {
+            "format": "date",
+            "title": "Order By",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chat_id",
+          "title",
+          "occasion",
+          "occasion_date",
+          "order_by",
+          "days_until"
+        ],
+        "title": "UpcomingOccasion",
+        "type": "object"
+      },
       "UserRead": {
         "properties": {
           "created_at": {
@@ -2378,6 +2475,64 @@
         ]
       }
     },
+    "/api/v1/recommendations/{recommendation_id}/card-message": {
+      "post": {
+        "operationId": "write_card_message_api_v1_recommendations__recommendation_id__card_message_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recommendation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recommendation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardMessageCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardMessageRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft a short note for the gift card that goes with this gift idea",
+        "tags": [
+          "cards"
+        ]
+      }
+    },
     "/api/v1/recommendations/{recommendation_id}/rating": {
       "put": {
         "operationId": "rate_recommendation_api_v1_recommendations__recommendation_id__rating_put",
@@ -2426,6 +2581,42 @@
         "summary": "Thumbs up or down on a gift idea, or null to clear it",
         "tags": [
           "feedback"
+        ]
+      }
+    },
+    "/api/v1/reminders/upcoming": {
+      "get": {
+        "operationId": "list_upcoming_api_v1_reminders_upcoming_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpcomingList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Occasions in the next 60 days from the user's chats, soonest first",
+        "tags": [
+          "reminders"
         ]
       }
     },

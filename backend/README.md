@@ -111,6 +111,13 @@ A product's availability is `verified` when most voters found it, `likely_gone` 
 didn't, and `unverified` on a tie or with no votes. Likely gone products still appear, but
 their ranking score is quartered (`feedback/availability.py`), so they sink below the rest.
 
+## Card messages
+
+`POST /api/v1/recommendations/{id}/card-message` with `{"tone": "warm"}` (or `funny`,
+`heartfelt`, `formal`) drafts a two to four sentence note for the gift card, using what the
+chat knows about the person and the gift's name. It shares the daily allowance with
+assistant replies (`AGENT_TURNS_PER_USER_PER_DAY`), and answers 503 when the LLMs are busy.
+
 ## Gifting rules
 
 | Endpoint                     | What it returns                                                  |

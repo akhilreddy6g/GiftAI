@@ -1,8 +1,9 @@
 # GiftAI
 
 GiftAI is an agentic gift recommender for Amazon US. You describe who you're shopping for,
-it asks a few good questions, then researches, ranks and explains a short list of gifts and
-fills your Amazon cart with one tap. You place the order on Amazon yourself.
+it asks a few good questions, then researches, ranks and explains a short list of gifts,
+each one a tap away on Amazon, and drafts a note for the card. You place the order on
+Amazon yourself.
 
 Recommendations come from a curated subset of the Amazon Reviews 2023 dataset, ranked by a
 multi-stage pipeline (semantic search plus collaborative filtering, then a ranker) and
@@ -13,7 +14,9 @@ guided by a gifting rulebook distilled from books and research on gift giving.
 ```
 backend/     FastAPI service, migrations, catalog pipeline, tests   (see backend/README.md)
 frontend/    Angular app: sign-in, chats with the gift assistant    (see frontend/README.md)
-.github/     CI workflows
+.github/     CI and deploy workflows
+docs/        deploying to Render and Aiven                         (see docs/deploying.md)
+render.yaml  Render Blueprint for the backend and the frontend
 ```
 
 ## Run it locally
@@ -63,4 +66,11 @@ secrets.
 | Agent / LLM | LangGraph, Gemini Flash with Groq as fallback                  |
 | Embeddings  | bge-small-en-v1.5 via fastembed                                |
 | Frontend    | Angular, Tailwind CSS                                          |
-| Hosting     | Render (backend), Vercel (frontend), all on free tiers         |
+| Hosting     | Render (backend service, frontend static site), all free tiers |
+
+## Deploying
+
+Merging to `main` deploys: Backend CI, then a workflow that migrates the production
+database and triggers Render; Render builds the frontend static site on its own. The
+one-time setup (Render, Supabase, GitHub secrets and the keep-alive ping) is in
+[docs/deploying.md](docs/deploying.md).

@@ -216,6 +216,23 @@ export interface paths {
     patch: operations['update_recipient_api_v1_recipients__recipient_id__patch'];
     trace?: never;
   };
+  '/api/v1/recommendations/{recommendation_id}/card-message': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Draft a short note for the gift card that goes with this gift idea */
+    post: operations['write_card_message_api_v1_recommendations__recommendation_id__card_message_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/recommendations/{recommendation_id}/rating': {
     parameters: {
       query?: never;
@@ -226,6 +243,23 @@ export interface paths {
     get?: never;
     /** Thumbs up or down on a gift idea, or null to clear it */
     put: operations['rate_recommendation_api_v1_recommendations__recommendation_id__rating_put'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reminders/upcoming': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Occasions in the next 60 days from the user's chats, soonest first */
+    get: operations['list_upcoming_api_v1_reminders_upcoming_get'];
+    put?: never;
     post?: never;
     delete?: never;
     options?: never;
@@ -315,6 +349,21 @@ export interface components {
       /** Found */
       found: boolean;
     };
+    /** CardMessageCreate */
+    CardMessageCreate: {
+      /** @default warm */
+      tone: components['schemas']['CardTone'];
+    };
+    /** CardMessageRead */
+    CardMessageRead: {
+      /** Text */
+      text: string;
+    };
+    /**
+     * CardTone
+     * @enum {string}
+     */
+    CardTone: 'warm' | 'funny' | 'heartfelt' | 'formal';
     /**
      * ChatCreate
      * @description Every field is optional: a chat can start empty and the agent fills in details.
@@ -715,6 +764,34 @@ export interface components {
      * @enum {string}
      */
     SourceKind: 'book' | 'paper' | 'article';
+    /** UpcomingList */
+    UpcomingList: {
+      /** Items */
+      items: components['schemas']['UpcomingOccasion'][];
+    };
+    /** UpcomingOccasion */
+    UpcomingOccasion: {
+      /**
+       * Chat Id
+       * Format: uuid
+       */
+      chat_id: string;
+      /** Days Until */
+      days_until: number;
+      occasion: components['schemas']['Occasion'] | null;
+      /**
+       * Occasion Date
+       * Format: date
+       */
+      occasion_date: string;
+      /**
+       * Order By
+       * Format: date
+       */
+      order_by: string;
+      /** Title */
+      title: string;
+    };
     /** UserRead */
     UserRead: {
       /**
@@ -1385,6 +1462,41 @@ export interface operations {
       };
     };
   };
+  write_card_message_api_v1_recommendations__recommendation_id__card_message_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        recommendation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CardMessageCreate'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardMessageRead'];
+        };
+      };
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
   rate_recommendation_api_v1_recommendations__recommendation_id__rating_put: {
     parameters: {
       query?: never;
@@ -1406,6 +1518,35 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_upcoming_api_v1_reminders_upcoming_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UpcomingList'];
+        };
       };
       /** @description Default Response */
       default: {
