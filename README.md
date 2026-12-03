@@ -15,8 +15,8 @@ guided by a gifting rulebook distilled from books and research on gift giving.
 backend/     FastAPI service, migrations, catalog pipeline, tests   (see backend/README.md)
 frontend/    Angular app: sign-in, chats with the gift assistant    (see frontend/README.md)
 .github/     CI and deploy workflows
-docs/        deploying to Render, Vercel and Aiven                  (see docs/deploying.md)
-render.yaml  Render Blueprint for the backend
+docs/        deploying to Render and Aiven                         (see docs/deploying.md)
+render.yaml  Render Blueprint for the backend and the frontend
 ```
 
 ## Run it locally
@@ -66,11 +66,11 @@ secrets.
 | Agent / LLM | LangGraph, Gemini Flash with Groq as fallback                  |
 | Embeddings  | bge-small-en-v1.5 via fastembed                                |
 | Frontend    | Angular, Tailwind CSS                                          |
-| Hosting     | Render (backend), Vercel (frontend), all on free tiers         |
+| Hosting     | Render (backend service, frontend static site), all free tiers |
 
 ## Deploying
 
 Merging to `main` deploys: Backend CI, then a workflow that migrates the production
-database and triggers Render; Vercel builds the frontend on its own. The one-time setup
-(Render, Vercel, Supabase, GitHub secrets and the keep-alive ping) is in
+database and triggers Render; Render builds the frontend static site on its own. The
+one-time setup (Render, Supabase, GitHub secrets and the keep-alive ping) is in
 [docs/deploying.md](docs/deploying.md).
