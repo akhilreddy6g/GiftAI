@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { ApiClient } from '../../core/api/api-client';
 import { ApiError } from '../../core/api/api-error';
 import type {
+  CardTone,
   FeedbackKind,
   MessageRead,
   ProductAvailability,
@@ -180,6 +181,22 @@ export class Conversation {
     } catch (error) {
       this.updatePicks((item) => (item.id === pick.id ? { ...item, rating: before } : item));
       return ApiError.from(error);
+    }
+  }
+
+  /** Drafts a note for the gift card that goes with this pick. */
+  async writeCardNote(
+    pick: RecommendationRead,
+    tone: CardTone,
+  ): Promise<{ ok: true; text: string } | { ok: false; error: ApiError }> {
+    try {
+      const note = await this.api.post('/api/v1/recommendations/{recommendation_id}/card-message', {
+        path: { recommendation_id: pick.id },
+        body: { tone },
+      });
+      return { ok: true, text: note.text };
+    } catch (error) {
+      return { ok: false, error: ApiError.from(error) };
     }
   }
 

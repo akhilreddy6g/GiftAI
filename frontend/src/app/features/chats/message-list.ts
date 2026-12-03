@@ -24,7 +24,9 @@ import { replyTextAboveCards } from './reply-text';
   selector: 'app-message-list',
   imports: [GiftPicks],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block overflow-y-auto' },
+  // relative: screen-reader-only text inside the cards is absolutely positioned, and
+  // without a positioned scroller it escapes the list and makes the whole page scroll.
+  host: { class: 'relative block overflow-y-auto' },
   template: `
     <div class="mx-auto w-full max-w-3xl px-4 py-6">
       @if (hasOlder()) {

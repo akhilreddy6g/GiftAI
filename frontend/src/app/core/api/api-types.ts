@@ -20,6 +20,8 @@ export type ProductRead = Schemas['ProductRead'];
 export type ProductAvailability = Schemas['ProductAvailability'];
 export type CitedRule = Schemas['CitedRule'];
 export type FeedbackKind = Schemas['FeedbackEventCreate']['kind'];
+export type CardTone = Schemas['CardTone'];
+export type UpcomingOccasion = Schemas['UpcomingOccasion'];
 export type Rating = NonNullable<Schemas['RatingUpdate']['rating']>;
 
 export type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';

@@ -83,5 +83,6 @@ every page is lazy loaded.
 ## Docker
 
 `docker compose up --build` from the repository root builds this app with the `.env`
-Supabase settings and serves it on http://localhost:4200 with nginx. Vercel builds the
-deployed site from `npm run build` (`vercel.json`).
+Supabase settings and serves it on http://localhost:4200 with nginx. In production, Render
+builds `npm run build` and serves `dist/frontend/browser` as a static site (see
+`render.yaml` and `docs/deploying.md`).

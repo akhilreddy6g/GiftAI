@@ -98,6 +98,16 @@
         <app-icon name="cart" [size]="18" />
         Buy on Amazon<span class="sr-only"> (opens in a new tab)</span>
       </a>
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [attr.aria-controls]="id + '-note'"
+        [attr.aria-expanded]="writingNote()"
+        (click)="writingNote.set(!writingNote())"
+      >
+        <app-icon name="note" [size]="18" />
+        Card note
+      </button>
       <div class="ml-auto flex" role="group" [attr.aria-label]="'Rate ' + product().title">
         <button
           type="button"
@@ -119,6 +129,10 @@
         </button>
       </div>
     </div>
+
+    @if (writingNote()) {
+      <app-card-note [id]="id + '-note'" [pick]="pick()" />
+    }
 
     @if (ratingError(); as message) {
       <p class="field-error" role="alert">{{ message }}</p>
