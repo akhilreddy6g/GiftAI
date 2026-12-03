@@ -25,6 +25,7 @@ const PATHS = {
   check: 'M5 12l5 5 9-10',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   note: 'M5 4h14v12l-4 4H5zM15 20v-4h4M8 9h8M8 13h5',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
   'chevron-right': 'M9 6l6 6-6 6',
   'chevron-up-down': 'M8 9l4-4 4 4M8 15l4 4 4-4',
   'thumbs-up':

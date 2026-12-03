@@ -32,6 +32,8 @@
 </div>
 
 <nav class="min-h-0 flex-1 overflow-y-auto px-3 pb-3" aria-labelledby="chats-heading">
+  <app-upcoming-occasions (navigated)="closeRequested.emit()" />
+
   <h2
     id="chats-heading"
     class="px-2 pt-2 pb-2 text-xs font-semibold tracking-wide text-ink-muted uppercase"

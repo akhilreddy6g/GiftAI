@@ -18,11 +18,12 @@ import { Icon } from '../../core/ui/icon';
 import { formatChatDate } from '../chats/chat-dates';
 import { ChatsStore } from '../chats/chats.store';
 import { AccountMenu } from './account-menu';
+import { UpcomingOccasions } from './upcoming-occasions';
 
 /** The chat list with the account controls, shown as a sidebar or inside the drawer. */
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, Icon, AccountMenu, ConfirmDialog],
+  imports: [RouterLink, RouterLinkActive, Icon, AccountMenu, ConfirmDialog, UpcomingOccasions],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex h-full min-h-0 flex-col' },
   templateUrl: './sidebar.html',
