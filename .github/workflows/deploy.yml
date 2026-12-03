@@ -1,7 +1,7 @@
 name: Deploy
 
 # After Backend CI passes on main: migrate the production database, then ask Render to
-# deploy the new backend. Vercel deploys the frontend from main by itself.
+# deploy the new backend. Render builds the frontend static site from main by itself.
 on:
   workflow_run:
     workflows: ["Backend CI"]
