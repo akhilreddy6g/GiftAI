@@ -2,18 +2,19 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 
 import type { FeedbackKind, Rating, RecommendationRead } from '../../core/api/api-types';
 import { Icon } from '../../core/ui/icon';
+import { CardNote } from './card-note';
 import { Conversation } from './conversation';
 
 let nextId = 0;
 
 /**
  * One suggested gift: its photo, price and rating, why it suits the person, a link to buy
- * it on Amazon, thumbs up or down, and, after the user comes back from Amazon, "Did you
- * find it?".
+ * it on Amazon, a card-note writer, thumbs up or down, and, after the user comes back
+ * from Amazon, "Did you find it?".
  */
 @Component({
   selector: 'app-gift-card',
-  imports: [Icon],
+  imports: [CardNote, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'block',
@@ -36,6 +37,7 @@ export class GiftCard {
   protected readonly availability = computed(() => this.pick().availability);
 
   protected readonly imageFailed = signal(false);
+  protected readonly writingNote = signal(false);
   protected readonly ratingError = signal<string | null>(null);
   /** Set once the user opens the product, until they come back to this tab. */
   private awayAtAmazon = false;

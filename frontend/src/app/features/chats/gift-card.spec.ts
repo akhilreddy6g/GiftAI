@@ -162,4 +162,16 @@ describe('GiftCard', () => {
     expect(element.querySelector('img')).toBeNull();
     expect(element.querySelector('app-icon')).not.toBeNull();
   });
+
+  it('opens the card note writer in place', () => {
+    const { fixture, element, button } = render();
+    const toggle = button('Card note');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(element.querySelector('app-card-note')).not.toBeNull();
+  });
 });
