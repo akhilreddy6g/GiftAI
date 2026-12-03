@@ -250,6 +250,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/reminders/upcoming': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Occasions in the next 60 days from the user's chats, soonest first */
+    get: operations['list_upcoming_api_v1_reminders_upcoming_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/rules': {
     parameters: {
       query?: never;
@@ -747,6 +764,34 @@ export interface components {
      * @enum {string}
      */
     SourceKind: 'book' | 'paper' | 'article';
+    /** UpcomingList */
+    UpcomingList: {
+      /** Items */
+      items: components['schemas']['UpcomingOccasion'][];
+    };
+    /** UpcomingOccasion */
+    UpcomingOccasion: {
+      /**
+       * Chat Id
+       * Format: uuid
+       */
+      chat_id: string;
+      /** Days Until */
+      days_until: number;
+      occasion: components['schemas']['Occasion'] | null;
+      /**
+       * Occasion Date
+       * Format: date
+       */
+      occasion_date: string;
+      /**
+       * Order By
+       * Format: date
+       */
+      order_by: string;
+      /** Title */
+      title: string;
+    };
     /** UserRead */
     UserRead: {
       /**
@@ -1473,6 +1518,35 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Default Response */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ErrorResponse'];
+        };
+      };
+    };
+  };
+  list_upcoming_api_v1_reminders_upcoming_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UpcomingList'];
+        };
       };
       /** @description Default Response */
       default: {
