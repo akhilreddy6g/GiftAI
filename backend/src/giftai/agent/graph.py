@@ -5,8 +5,9 @@
 
 ``understand`` updates the recipient profile from the conversation. If key details are
 still missing (and the question budget isn't spent) the agent asks one question;
-otherwise it gathers candidates, ranks them, and has the LLM pick and explain 5 or 6
-while applying the gifting rules.
+otherwise it gathers candidates, ranks them, and has the LLM pick and explain up to 6
+that genuinely fit while applying the gifting rules. When fewer than ``MIN_PICKS`` fit,
+the agent says so honestly instead of padding the answer with poor matches.
 
 The graph holds no state between turns: each turn starts from the chat's stored
 messages and profile, so nothing needs a checkpointer or extra database connections.
@@ -41,6 +42,11 @@ MAX_QUERIES = 4
 # Shipping time allowed for when working back from the occasion date.
 SHIPPING_DAYS = 7
 _RULE_ID = re.compile(r"^R-\d{3,6}$")
+MAX_ADDRESSED_AS = 40
+NO_MATCH_REPLY = (
+    "I couldn't find enough good matches for that yet. Could you widen the budget "
+    "or tell me a bit more about what they enjoy?"
+)
 
 
 @dataclass(frozen=True)
@@ -118,20 +124,19 @@ def build_agent(
         return "pick" if len(state["shortlist"]) >= MIN_PICKS else "nothing_found"
 
     async def nothing_found(state: TurnState) -> TurnState:
-        reply = (
-            "I couldn't find enough good matches for that yet. Could you widen the budget "
-            "or tell me a bit more about what they enjoy?"
-        )
-        return {"reply": reply, "picks": []}
+        return {"reply": NO_MATCH_REPLY, "picks": []}
 
     async def pick(state: TurnState) -> TurnState:
         profile = state["profile"]
         answer = await deps.model.generate(
-            pick_prompt(profile, state["shortlist"], state["rules"]),
+            pick_prompt(profile, state["shortlist"], state["rules"], MIN_PICKS),
             state["conversation"],
             GiftPicks,
         )
         picks = validate_picks(answer.picks, state["shortlist"], state["rules"])
+        if len(picks) < MIN_PICKS:
+            # Too few real fits: an honest miss beats showing the nearest wrong products.
+            return {"reply": (answer.no_match_reply or "").strip() or NO_MATCH_REPLY, "picks": []}
         return {
             "picks": picks,
             "reply": compose_reply(answer.intro, picks, profile, state["today"]),
@@ -161,6 +166,8 @@ def merge_profile(profile: GiftProfile, analysis: TurnAnalysis) -> GiftProfile:
         value = getattr(analysis, name)
         if value:
             update[name] = value
+    if analysis.addressed_as and analysis.addressed_as.strip():
+        update["addressed_as"] = analysis.addressed_as.strip()[:MAX_ADDRESSED_AS]
     for name in ("budget_min_usd", "budget_max_usd"):
         value = getattr(analysis, name)
         if value is not None and value >= 0:
@@ -209,27 +216,23 @@ def search_queries(analysis: TurnAnalysis, profile: GiftProfile) -> list[str]:
 def validate_picks(
     picked: list[PickedGift], shortlist: list[Candidate], rules: list[GiftingRule]
 ) -> list[Pick]:
-    """Keeps only products from the shortlist and rules that were offered; tops up from
-    the ranking if the LLM returned too few usable picks.
+    """Keeps only products from the shortlist, each with a reason, citing only rules that
+    were offered. Never tops up: a product the LLM didn't choose isn't a fit.
     """
     by_asin = {candidate.product.asin: candidate for candidate in shortlist}
     rule_ids = {rule.id for rule in rules}
     picks: list[Pick] = []
     for item in picked:
+        reason = item.why.strip()[:600]
+        if not reason:
+            continue
         candidate = by_asin.pop(item.asin.strip(), None)
         if candidate is None:
             continue
         cited = [r for r in dict.fromkeys(item.rule_ids) if _RULE_ID.match(r) and r in rule_ids]
-        reason = item.why.strip()[:600] or "A well-reviewed match for what they enjoy."
         picks.append(Pick(candidate, reason, cited))
         if len(picks) == MAX_PICKS:
-            return picks
-    for candidate in shortlist:
-        if len(picks) >= MIN_PICKS + 2:
             break
-        if candidate.product.asin in by_asin:
-            del by_asin[candidate.product.asin]
-            picks.append(Pick(candidate, "A well-reviewed match for what they enjoy.", []))
     return picks
 
 

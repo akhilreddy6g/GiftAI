@@ -3,12 +3,13 @@
 from collections.abc import Callable
 from datetime import timedelta
 
-from giftai.agent.outputs import TurnAnalysis
+from giftai.agent.outputs import GiftPicks, TurnAnalysis
 from tests.api.agent_support import (
     FAREWELL,
     AgentClient,
     analysis,
     new_chat,
+    pick_one_with_a_miss,
     second_turn,
     send,
 )
@@ -31,9 +32,9 @@ async def test_the_agent_asks_first_then_suggests_gifts_that_follow_the_rules(
     suggested = await send(agent, user, chat_id, "Priya loves coffee, $15-30, farewell party")
 
     picks = suggested["recommendations"]
-    # The LLM's four coffee picks come first; the ranking tops the list up to five.
-    assert len(picks) == 5
-    assert {p["product"]["asin"] for p in picks[:4]} <= set(COFFEE)
+    # Exactly the LLM's four coffee picks: nothing it didn't choose is added.
+    assert len(picks) == 4
+    assert {p["product"]["asin"] for p in picks} <= set(COFFEE)
     assert [p["rank"] for p in picks] == list(range(1, len(picks) + 1))
     assert "B0NOTREAL1" not in {p["product"]["asin"] for p in picks}
     # Only rules that applied to a coworker's farewell are cited; R-999 doesn't exist.
@@ -114,6 +115,23 @@ async def test_asking_for_ideas_skips_the_questions(agent: AgentClient, user: He
     turn = await send(agent, user, chat_id, "Just show me something")
 
     assert len(turn["recommendations"]) >= 3
+
+
+async def test_too_few_fits_get_an_honest_reply_instead_of_padding(
+    agent: AgentClient, user: Headers
+) -> None:
+    chat_id = await new_chat(agent, user)
+    agent.model.answers[TurnAnalysis] = lambda _, __: analysis(
+        wants_suggestions_now=True, interests=["puffer jackets"], search_queries=["coffee"]
+    )
+    agent.model.answers[GiftPicks] = pick_one_with_a_miss
+
+    turn = await send(agent, user, chat_id, "He loves puffer jackets")
+
+    assert turn["recommendations"] == []
+    assert turn["reply"]["content"] == (
+        "I couldn't find puffer jackets. Want cozy winter gifts instead?"
+    )
 
 
 async def test_a_busy_llm_saves_nothing(agent: AgentClient, user: Headers) -> None:

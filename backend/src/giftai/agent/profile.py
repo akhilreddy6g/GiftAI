@@ -22,6 +22,9 @@ class GiftProfile(BaseModel):
 
     recipient_name: str | None = Field(default=None, max_length=80)
     relationship: Relationship | None = None
+    # How the user refers to them ("Grandpa", "Nana"): keeps the gender and warmth that
+    # the relationship value alone drops.
+    addressed_as: str | None = Field(default=None, max_length=40)
     occasion: Occasion | None = None
     occasion_date: date | None = None
     budget_min_usd: int | None = Field(default=None, ge=0, le=100_000)

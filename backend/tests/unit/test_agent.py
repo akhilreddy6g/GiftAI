@@ -57,6 +57,7 @@ def analysis(**fields: Any) -> TurnAnalysis:
     values: dict[str, Any] = {
         "recipient_name": None,
         "relationship": None,
+        "addressed_as": None,
         "occasion": None,
         "occasion_date": None,
         "budget_min_usd": None,
@@ -86,6 +87,14 @@ def test_the_llm_adds_to_the_profile_but_never_erases_it() -> None:
     assert after.interests == ["hiking"]
     assert (after.occasion, after.occasion_date) == (Occasion.BIRTHDAY, date(2026, 12, 1))
     assert after.budget_range() == (20, 50)
+
+
+def test_what_the_user_calls_them_is_kept() -> None:
+    after = merge_profile(GiftProfile(), analysis(addressed_as="  Grandpa  "))
+    assert after.addressed_as == "Grandpa"
+
+    unchanged = merge_profile(after, analysis(addressed_as=None))
+    assert unchanged.addressed_as == "Grandpa"
 
 
 def test_bad_values_from_the_llm_are_ignored() -> None:
@@ -270,20 +279,17 @@ def rule(rule_id: str) -> GiftingRule:
 def test_picks_must_come_from_the_shortlist_and_cite_offered_rules() -> None:
     shortlist = [Candidate(product(f"B00000000{i}"), 0.9 - i / 10) for i in range(8)]
     picked = [
+        PickedGift(asin="B000000005", why="  ", rule_ids=[]),
         PickedGift(asin="B000000003", why="Fits.", rule_ids=["R-001", "R-777", "nonsense"]),
         PickedGift(asin="B000000003", why="Duplicate.", rule_ids=[]),
         PickedGift(asin="B0INVENTED", why="Made up.", rule_ids=[]),
+        PickedGift(asin="B000000005", why="Also fits.", rule_ids=[]),
     ]
 
     picks = validate_picks(picked, shortlist, [rule("R-001")])
 
-    assert [p.candidate.product.asin for p in picks] == [
-        "B000000003",
-        "B000000000",
-        "B000000001",
-        "B000000002",
-        "B000000004",
-    ]
+    # No top-up from the ranking, and a pick without a reason doesn't count.
+    assert [p.candidate.product.asin for p in picks] == ["B000000003", "B000000005"]
     assert picks[0].rule_ids == ["R-001"]
     assert picks[1].rule_ids == []
 

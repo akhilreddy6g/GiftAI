@@ -16,6 +16,10 @@ class TurnAnalysis(BaseModel):
     )
     budget_min_usd: int | None = Field(description="Lowest amount to spend, in whole dollars.")
     budget_max_usd: int | None = Field(description="Highest amount to spend, in whole dollars.")
+    addressed_as: str | None = Field(
+        description="What the user calls them, in the user's own words, such as 'Grandpa', "
+        "'Mom' or 'Uncle Joe'. Not their name, and never guessed."
+    )
     interests: list[str] = Field(description="Their interests and hobbies, a few words each.")
     personality: str | None = Field(description="One sentence on what they are like.")
     avoid: list[str] = Field(description="Things to stay away from, a few words each.")
@@ -39,4 +43,11 @@ class PickedGift(BaseModel):
 
 class GiftPicks(BaseModel):
     intro: str = Field(description="One or two warm sentences introducing the picks.")
-    picks: list[PickedGift] = Field(description="5 or 6 gifts, best first, all different kinds.")
+    picks: list[PickedGift] = Field(
+        description="Up to 6 gifts that truly fit, best first, all different kinds. "
+        "Empty if nothing fits."
+    )
+    no_match_reply: str | None = Field(
+        description="Only when too few products fit: a short, honest reply saying what "
+        "couldn't be found and offering two or three nearby kinds of gifts instead."
+    )
