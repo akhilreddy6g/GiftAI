@@ -17,6 +17,31 @@ _PERSONA = (
     "Only discuss gift planning; politely steer anything else back to the gift."
 )
 
+# Who the recipient is to the giver, and who the giver is to them. Spelled out in both
+# directions because a bare value like "grandparent" reads either way to an LLM.
+_ROLES: dict[Relationship, tuple[str, str]] = {
+    Relationship.PARTNER: ("partner", "their partner"),
+    Relationship.PARENT: ("parent", "their child"),
+    Relationship.CHILD: ("child", "their parent"),
+    Relationship.SIBLING: ("sibling", "their sibling"),
+    Relationship.GRANDPARENT: ("grandparent", "their grandchild"),
+    Relationship.RELATIVE: ("relative", "a family member"),
+    Relationship.FRIEND: ("friend", "their friend"),
+    Relationship.COWORKER: ("coworker", "their coworker"),
+    Relationship.MANAGER: ("manager", "someone on their team"),
+    Relationship.CLIENT: ("client", "someone who works for them"),
+    Relationship.TEACHER: ("teacher", "their student or a student's family"),
+    Relationship.NEIGHBOR: ("neighbor", "their neighbor"),
+}
+
+
+def describe_relationship(relationship: Relationship | None) -> str | None:
+    """One unambiguous sentence on how the giver and the recipient are related."""
+    if relationship is None or relationship not in _ROLES:
+        return None
+    recipient_role, giver_role = _ROLES[relationship]
+    return f"The recipient is the giver's {recipient_role}; the giver is {giver_role}."
+
 
 def understand_prompt(profile: GiftProfile, questions_asked: int, today: date) -> str:
     return f"""{_PERSONA}
@@ -45,6 +70,7 @@ def pick_prompt(
     profile: GiftProfile,
     shortlist: Sequence[Candidate],
     rules: Sequence[GiftingRule],
+    min_picks: int,
 ) -> str:
     products = [
         {
@@ -60,9 +86,10 @@ def pick_prompt(
     rulebook = [{"id": r.id, "kind": r.kind.value, "rule": r.rule} for r in rules]
     return f"""{_PERSONA}
 
-Choose the 5 or 6 best gifts for this person from the shortlist below.
+Choose up to 6 gifts from the shortlist below that genuinely suit this person.
 
 The person: {profile.model_dump_json(exclude_none=True)}
+{describe_relationship(profile.relationship) or ""}
 
 Gifting rules that apply (follow every "do" you can, never break a "dont"):
 {json.dumps(rulebook, ensure_ascii=False)}
@@ -71,9 +98,16 @@ Shortlist (choose only from these, using the asin exactly):
 {json.dumps(products, ensure_ascii=False)}
 
 Rules for your answer:
-- Pick different kinds of gifts, not five of the same thing.
+- Only pick a product that matches what the user asked for or the person's listed
+  interests. Skip anything that doesn't; fewer picks, or none, beat a poor fit.
+- Pick different kinds of gifts, not several of the same thing.
 - Include one consumable or experience-like gift when one fits.
 - For each pick, say in one or two sentences why it suits this person specifically,
   and list the ids of the rules it follows.
+- Only mention interests, hobbies and traits that appear in the person above; never
+  invent new ones to justify a product.
+- If fewer than {min_picks} products truly fit, fill in no_match_reply: say plainly what
+  you couldn't find, and offer two or three nearby kinds of gifts to look at instead.
+  Otherwise leave it empty.
 - Never invent products, prices or rules.
 """

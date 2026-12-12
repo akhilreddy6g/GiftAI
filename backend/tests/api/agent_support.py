@@ -20,6 +20,7 @@ def analysis(**fields: Any) -> TurnAnalysis:
     values: dict[str, Any] = {
         "recipient_name": None,
         "relationship": None,
+        "addressed_as": None,
         "occasion": None,
         "occasion_date": None,
         "budget_min_usd": None,
@@ -60,7 +61,17 @@ def pick_coffee(system: str, _: list[LlmMessage]) -> GiftPicks:
     ]
     # Made-up products are dropped.
     picks.append(PickedGift(asin="B0NOTREAL1", why="Invented.", rule_ids=[]))
-    return GiftPicks(intro="Here are a few ideas for Priya.", picks=picks)
+    return GiftPicks(intro="Here are a few ideas for Priya.", picks=picks, no_match_reply=None)
+
+
+def pick_one_with_a_miss(system: str, _: list[LlmMessage]) -> GiftPicks:
+    """Only one product fits, so the LLM explains the miss instead."""
+    offered = re.findall(r'"asin": "(\w+)"', system)
+    return GiftPicks(
+        intro="Here are some ideas.",
+        picks=[PickedGift(asin=offered[0], why="Close enough.", rule_ids=[])],
+        no_match_reply="I couldn't find puffer jackets. Want cozy winter gifts instead?",
+    )
 
 
 class AgentClient:
