@@ -226,3 +226,5 @@ backend/data/
 # Model files are published as GitHub Release assets, never committed.
 *.lgbm
 *.onnx
+
+.DS_Store
