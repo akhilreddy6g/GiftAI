@@ -48,10 +48,6 @@ export class FakeAuth {
     return this.record('sendMagicLink', args, this.result);
   }
 
-  signInWithGoogle(...args: unknown[]): Promise<AuthResult> {
-    return this.record('signInWithGoogle', args, this.result);
-  }
-
   sendPasswordReset(...args: unknown[]): Promise<AuthResult> {
     return this.record('sendPasswordReset', args, this.result);
   }

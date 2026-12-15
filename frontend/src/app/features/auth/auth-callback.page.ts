@@ -13,7 +13,7 @@ import { safeRedirect } from '../../core/auth/safe-redirect';
 import { AuthLayout } from './auth-layout';
 
 /**
- * Where Google sign-in, email links and password-reset links return. Supabase reads the
+ * Where email sign-in links and password-reset links return. Supabase reads the
  * one-time code from the URL when it starts; this page then sends the user on.
  */
 @Component({

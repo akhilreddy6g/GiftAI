@@ -59,10 +59,6 @@ Under **Authentication > URL Configuration**:
 - **Redirect URLs**: add `https://<frontend-address>/auth/callback`, and keep
   `http://localhost:4200/auth/callback` for local work.
 
-For Google sign-in, the Google Cloud OAuth client's authorized redirect URI stays the
-Supabase callback (`https://<project-ref>.supabase.co/auth/v1/callback`); add the frontend
-address to its authorized JavaScript origins.
-
 ### 4. GitHub (the Deploy workflow)
 
 In the repository's **Settings > Environments**, create an environment named
