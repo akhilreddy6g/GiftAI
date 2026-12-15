@@ -99,17 +99,6 @@ export class SignInPage {
     return field.invalid && (this.submitted() || field.touched);
   }
 
-  protected async continueWithGoogle(): Promise<void> {
-    this.error.set(null);
-    this.busy.set(true);
-    const result = await this.auth.signInWithGoogle(this.destination());
-    // On success the browser is already leaving for Google.
-    if (!result.ok) {
-      this.busy.set(false);
-      this.error.set(result.message);
-    }
-  }
-
   protected async submit(): Promise<void> {
     this.submitted.set(true);
     this.error.set(null);

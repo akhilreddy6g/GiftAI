@@ -32,16 +32,11 @@ isn't set up. The API must allow the app's origin in `CORS_ALLOWED_ORIGINS`.
 
 ## Setting up sign-in
 
-GiftAI uses Supabase only to sign people in. In the Supabase dashboard, once per project:
-
-1. **Authentication > URL Configuration.** Set the Site URL to where the app runs
-   (`http://localhost:4200` locally), and add `http://localhost:4200/auth/callback` to the
-   Redirect URLs (plus the deployed site's `/auth/callback` later). Google sign-in, email
-   links and password-reset links all return there.
-2. **Authentication > Sign In / Providers > Google** (optional). Turn it on with a client ID
-   and secret from a free Google Cloud OAuth client whose authorized redirect URI is the
-   callback URL Supabase shows on that page. Without it, the Google button reports that the
-   method isn't turned on, and email sign-in still works.
+GiftAI uses Supabase only to sign people in. In the Supabase dashboard, once per project,
+open **Authentication > URL Configuration**. Set the Site URL to where the app runs
+(`http://localhost:4200` locally), and add `http://localhost:4200/auth/callback` to the
+Redirect URLs (plus the deployed site's `/auth/callback` later). Email sign-in links and
+password-reset links both return there.
 
 Email and password sign-up and email links work out of the box. Supabase's built-in email
 sender is limited to a few emails an hour, which is fine for testing.

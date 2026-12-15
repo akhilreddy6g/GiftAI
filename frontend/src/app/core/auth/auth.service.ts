@@ -100,16 +100,6 @@ export class AuthService {
     );
   }
 
-  /** Leaves the app for Google's sign-in page; it returns to /auth/callback. */
-  signInWithGoogle(next = '/'): Promise<AuthResult> {
-    return this.run((client) =>
-      client.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: this.callbackUrl(next) },
-      }),
-    );
-  }
-
   sendPasswordReset(email: string): Promise<AuthResult> {
     return this.run((client) =>
       client.resetPasswordForEmail(email, { redirectTo: this.callbackUrl('/reset-password') }),
